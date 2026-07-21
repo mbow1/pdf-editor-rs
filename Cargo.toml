@@ -1,0 +1,42 @@
+[package]
+name = "pdf_editor_rs"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+# Interface graphique légère (rendu "glow" = OpenGL, pas de wgpu/vulkan lourd).
+# x11/wayland/accesskit désactivés : inutiles sur Windows, ça allège le binaire.
+eframe = { version = "0.27", default-features = false, features = [
+    "glow",
+    "default_fonts",
+    "persistence",
+] }
+egui = "0.27"
+egui_extras = { version = "0.27", features = ["image"] }
+
+# Rendu des pages PDF (affichage). "thread_safe" + "pdfium_latest" seulement :
+# pas besoin de la feature "image" interne à pdfium-render, on extrait les
+# pixels nous-mêmes en RGBA brut (plus léger).
+pdfium-render = { version = "0.8", default-features = false, features = [
+    "thread_safe",
+    "pdfium_latest",
+] }
+
+# Édition du contenu PDF (texte, suppression de page, images).
+lopdf = "=0.32.0"
+
+# Boîtes de dialogue Ouvrir/Enregistrer natives Windows (pas de backend Linux).
+rfd = { version = "0.14", default-features = false, features = [
+    "common-controls-v6",
+] }
+
+# Décodage d'images pour la signature importée (PNG/JPEG).
+image = { version = "0.24", default-features = false, features = ["png", "jpeg"] }
+
+anyhow = "1.0"
+
+[profile.release]
+opt-level = 3
+lto = true
+strip = true
+panic = "abort"
